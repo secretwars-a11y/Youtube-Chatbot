@@ -19,11 +19,18 @@
   <main id="landing" class="landing">
     <h1>Ask the video,<br><em>skip the scrubbing.</em></h1>
     <p class="lede">Paste a YouTube link. Its captions are read and indexed, and then you can question it like a book you have open in front of you.</p>
-    <form id="load-form" class="field">
-      <input id="video" type="text" placeholder="https://youtube.com/watch?v=…" aria-label="YouTube link or video ID" autocomplete="off" required>
-      <button type="submit">Read it</button>
+    <form id="load-form">
+      <div class="field">
+        <input id="video" type="text" placeholder="https://youtube.com/watch?v=…" aria-label="YouTube link or video ID" autocomplete="off" required>
+        <button type="submit">Read it</button>
+      </div>
+      <details id="paste" class="paste">
+        <summary>Paste the transcript yourself</summary>
+        <p>On YouTube, open the video's description and choose “Show transcript”. Select the transcript text, copy it, paste it here, then press “Read it”.</p>
+        <textarea id="transcript" rows="7" placeholder="Paste the transcript here. Timestamps are fine." aria-label="Video transcript"></textarea>
+      </details>
     </form>
-    <p id="load-status" class="status" role="status">Works with videos that have English captions.</p>
+    <p id="load-status" class="status" role="status">Works with videos that have captions.</p>
   </main>
 
   <main id="workspace" class="workspace" hidden>

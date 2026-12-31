@@ -3,7 +3,7 @@ import json
 from http.server import BaseHTTPRequestHandler
 
 from chatbot import VideoChat
-from transcript import TranscriptError
+from transcript import TranscriptError, TranscriptUnavailable
 
 
 class ApiHandler(BaseHTTPRequestHandler):
@@ -13,38 +13,41 @@ class ApiHandler(BaseHTTPRequestHandler):
             return self.send_error(415)
         try:
             length = int(self.headers.get("Content-Length", 0))
-            if not 0 < length <= 200_000:
+            if not 0 < length <= 2_000_000:
                 return self.send_error(413)
             body = json.loads(self.rfile.read(length))
             if body["action"] == "load":
-                self.load(str(body["video"]))
+                self.load(str(body["video"]), str(body.get("transcript", "")).strip())
             elif body["action"] == "ask":
-                self.ask(str(body["videoId"]), str(body["question"]).strip()[:2000], body.get("history", []))
+                self.ask(str(body["videoId"]), str(body["transcript"]), str(body["question"]).strip()[:2000], body.get("history", []))
             else:
                 self.send_error(404)
         except (ValueError, KeyError, TypeError):
             self.send_error(400)
 
-    def open_chat(self, video):
+    def open_chat(self, video, transcript):
         """Return a VideoChat, or send the error response and return None."""
         try:
-            return VideoChat(video)
+            return VideoChat(video, transcript)
         except TranscriptError as error:
-            self.send_json({"error": str(error)}, 422)
+            self.send_json({"error": str(error), "needsTranscript": isinstance(error, TranscriptUnavailable)}, 422)
         except Exception as error:
             self.log_error("load failed: %r", error)
             self.send_json({"error": "Couldn't index this video. Check the server logs for details."}, 500)
 
-    def load(self, video):
-        chat = self.open_chat(video)
+    def load(self, video, transcript):
+        chat = self.open_chat(video, transcript)
         if chat:
-            self.send_json({"videoId": chat.video_id})
+            # Returned so the browser can send it with each question
+            self.send_json({"videoId": chat.video_id, "transcript": chat.transcript})
 
-    def ask(self, video, question, history):
+    def ask(self, video, transcript, question, history):
         if not question:
             return self.send_json({"error": "Type a question first."}, 400)
+        if not transcript.strip():
+            return self.send_json({"error": "The transcript is missing. Load the video again."}, 400)
         turns = [(str(q)[:2000], str(a)[:8000]) for q, a in history[-6:]]
-        chat = self.open_chat(video)
+        chat = self.open_chat(video, transcript)
         if chat is None:
             return
         for turn in turns:

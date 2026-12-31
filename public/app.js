@@ -3,6 +3,7 @@ const thread = $("thread");
 const question = $("question");
 const askButton = $("ask-form").querySelector("button");
 let videoId = null;
+let transcript = "";
 const history = []; // kept in the browser because the server is stateless
 let busy = false;
 
@@ -65,10 +66,15 @@ $("load-form").addEventListener("submit", async (event) => {
   status.textContent = "Reading the captions and building the index…";
 
   try {
-    const response = await post("/api", { action: "load", video: $("video").value });
+    const response = await post("/api", { action: "load", video: $("video").value, transcript: $("transcript").value });
     const data = await response.json();
+    if (data.needsTranscript) {
+      $("paste").open = true;
+      $("transcript").focus();
+      throw new Error(`${data.error} Paste the transcript below instead.`);
+    }
     if (!response.ok) throw new Error(data.error);
-    videoId = data.videoId;
+    ({ videoId, transcript } = data);
     $("player").src = `https://www.youtube-nocookie.com/embed/${data.videoId}`;
     $("landing").hidden = true;
     $("workspace").hidden = false;
@@ -95,7 +101,7 @@ async function ask(text) {
   thread.scrollTop = thread.scrollHeight;
 
   try {
-    const response = await post("/api", { action: "ask", videoId, question: text, history });
+    const response = await post("/api", { action: "ask", videoId, transcript, question: text, history });
     if (!response.ok) throw new Error((await response.json()).error);
 
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();

@@ -1,6 +1,6 @@
 # Marginalia
 
-Ask questions about a YouTube video. Answers come from its English captions, with conversational memory.
+Ask questions about a YouTube video. Answers come from its captions, with conversational memory. Captions are fetched automatically (English only); if YouTube blocks the request, which is usual on Vercel, you can paste the transcript.
 
 ## Run locally
 

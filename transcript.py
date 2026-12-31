@@ -14,6 +14,21 @@ class TranscriptError(Exception):
     """A problem that can be shown to the user as-is."""
 
 
+class TranscriptUnavailable(TranscriptError):
+    """Captions couldn't be fetched, but the user can paste them instead."""
+
+
+# A timestamp at the start of a line, plus the spoken form ("1 minute, 5 seconds")
+# that YouTube sometimes glues to it when the transcript panel is copied
+TIMESTAMP = re.compile(r"^\s*(?:\d{1,2}:)?\d{1,2}:\d{2}(?:(?:\d+ (?:hour|minute|second)s?(?:, )?)+)?\s*")
+
+
+def clean_transcript(text):
+    """Turn a pasted transcript into plain text, like a fetched one."""
+    lines = (TIMESTAMP.sub("", line).strip() for line in text.splitlines())
+    return " ".join(line for line in lines if line)
+
+
 def extract_video_id(text):
     """Accept either a bare video ID or any common YouTube URL."""
     text = text.strip()
@@ -52,8 +67,8 @@ def get_transcript(video_id):
         return " ".join(chunk["text"] for chunk in transcript_data)
 
     except TranscriptsDisabled:
-        raise TranscriptError("No captions available for this video.")
+        raise TranscriptUnavailable("No captions available for this video.")
     except NoTranscriptFound:
-        raise TranscriptError("This video has no English captions.")
+        raise TranscriptUnavailable("This video has no English captions.")
     except CouldNotRetrieveTranscript as error:
-        raise TranscriptError(f"Couldn't fetch the transcript ({type(error).__name__}).")
+        raise TranscriptUnavailable(f"Couldn't fetch the transcript ({type(error).__name__}).")

@@ -106,6 +106,20 @@ h1 em { color: var(--accent); }
 .status { margin-top: 14px; color: var(--muted); font-size: 13px; }
 .status.error { color: var(--accent); font-weight: 500; }
 
+.paste { margin-top: 14px; }
+.paste summary { color: var(--muted); font-size: 13px; cursor: pointer; }
+.paste p { margin: 10px 0; color: var(--muted); font-size: 13px; }
+.paste textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 12px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+/* The landing page may grow taller than the window */
+body:has(#workspace[hidden]) { height: auto; min-height: 100dvh; }
+
 /* Workspace */
 .workspace {
   flex: 1;

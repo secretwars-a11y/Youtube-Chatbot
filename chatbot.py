@@ -4,21 +4,29 @@ from functools import lru_cache
 from chain import build_chain
 from indexing import build_retriever
 from memory import ConversationMemory
-from transcript import TranscriptError, extract_video_id, get_transcript
+from transcript import TranscriptError, clean_transcript, extract_video_id, get_transcript
+
+MAX_TRANSCRIPT = 400_000  # characters, several hours of speech
 
 
 @lru_cache(maxsize=8)
-def load_chain(video_id):
-    """Index a video once and reuse it while this process stays alive."""
-    return build_chain(build_retriever(get_transcript(video_id)))
+def load_chain(transcript):
+    """Index a transcript once and reuse it while this process stays alive."""
+    return build_chain(build_retriever(transcript))
 
 
 class VideoChat:
     """One conversation about one video."""
 
-    def __init__(self, video):
+    def __init__(self, video, transcript=None):
+        """Captions are fetched from YouTube unless a transcript is supplied."""
         self.video_id = extract_video_id(video)
-        self.chain = load_chain(self.video_id)
+        self.transcript = clean_transcript(transcript) if transcript else get_transcript(self.video_id)
+        if not self.transcript:
+            raise TranscriptError("The transcript is empty.")
+        if len(self.transcript) > MAX_TRANSCRIPT:
+            raise TranscriptError("This transcript is too long. Try a shorter video.")
+        self.chain = load_chain(self.transcript)
         self.memory = ConversationMemory()
 
     def stream(self, question):
