@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marginalia · Ask a video</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23b4431f'/><path d='M6 4.5v7l5.5-3.5z' fill='%23fff'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <span class="wordmark">Marginalia</span>
+    <button id="reset" class="link-button" type="button" hidden>New video</button>
+  </header>
+
+  <main id="landing" class="landing">
+    <h1>Ask the video,<br><em>skip the scrubbing.</em></h1>
+    <p class="lede">Paste a YouTube link. Its captions are read and indexed, and then you can question it like a book you have open in front of you.</p>
+    <form id="load-form" class="field">
+      <input id="video" type="text" placeholder="https://youtube.com/watch?v=…" aria-label="YouTube link or video ID" autocomplete="off" required>
+      <button type="submit">Read it</button>
+    </form>
+    <p id="load-status" class="status" role="status">Works with videos that have English captions.</p>
+  </main>
+
+  <main id="workspace" class="workspace" hidden>
+    <aside class="viewer">
+      <div class="frame"><iframe id="player" title="Video player" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <p class="note">Answers come only from this video's captions. Follow-up questions remember the last few exchanges.</p>
+    </aside>
+
+    <section class="conversation">
+      <div id="thread" class="thread" aria-live="polite">
+        <div id="starters" class="starters">
+          <h2>Where would you like to begin?</h2>
+          <button type="button">Summarise the main argument</button>
+          <button type="button">What are the key takeaways?</button>
+          <button type="button">Which examples are used to make the point?</button>
+        </div>
+      </div>
+      <form id="ask-form" class="field composer">
+        <textarea id="question" rows="1" placeholder="Ask about the video" aria-label="Your question" maxlength="2000"></textarea>
+        <button type="submit">Ask</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
